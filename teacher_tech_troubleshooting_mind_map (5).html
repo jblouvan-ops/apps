@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TPS 501 Teacher Tech Troubleshooting Guide & Mind Map</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        tpsBlue: {
+                            DEFAULT: '#1D1C5B',
+                            50: '#f2f1fa',
+                            100: '#e5e3f5',
+                            200: '#cdc9eb',
+                            500: '#1D1C5B',
+                            600: '#161545',
+                            700: '#0e0e2d',
+                            800: '#070716',
+                            950: '#0a0a24'
+                        },
+                        tpsGold: {
+                            DEFAULT: '#F4A024',
+                            50: '#fefbf3',
+                            100: '#fdf4df',
+                            200: '#fbe4b2',
+                            500: '#F4A024',
+                            600: '#d78512',
+                            700: '#9b5f0d'
+                        },
+                        tpsGreen: {
+                            DEFAULT: '#5FA523',
+                            hover: '#4e8a1a'
+                        },
+                        tpsRed: {
+                            DEFAULT: '#D11919',
+                            hover: '#b01414'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        body {
+            background-color: #f8fafc;
+        }
+
+        .step-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .step-card.active {
+            border-color: #F4A024; /* TPS Gold */
+            box-shadow: 0 10px 25px -5px rgba(244, 160, 36, 0.1), 0 8px 10px -6px rgba(29, 28, 91, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .step-card.inactive {
+            opacity: 0.4;
+            filter: grayscale(60%);
+            pointer-events: none;
+        }
+
+        /* Interactive Focus Highlight Animation */
+        @keyframes brand-glow {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(29, 28, 91, 0.8); border-color: #1D1C5B; }
+            50% { transform: scale(1.02); box-shadow: 0 0 0 12px rgba(244, 160, 36, 0.3); border-color: #F4A024; }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(29, 28, 91, 0); }
+        }
+
+        .animate-highlight {
+            animation: brand-glow 1.4s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+            z-index: 10;
+        }
+
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            body {
+                background: white;
+            }
+            .print-layout {
+                display: block !important;
+            }
+            .interactive-layout {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 flex flex-col font-sans">
+
+    <!-- Header Navigation -->
+    <header class="bg-white border-b-4 border-tpsGold py-4 px-6 sticky top-0 z-50 no-print shadow-sm">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            
+            <!-- Logo Section incorporating TPS 501 logo.png verbatim -->
+            <div class="flex items-center gap-4">
+                <div class="relative max-h-16 flex items-center">
+                    <img src="TPS 501 logo.png" 
+                         alt="Topeka Public Schools TPS 501 Logo" 
+                         class="h-14 w-auto object-contain"
+                         onerror="this.style.display='none'; document.getElementById('logo-fallback-badge').classList.remove('hidden')">
+                    
+                    <!-- Dynamic Fallback if image fails to render -->
+                    <div id="logo-fallback-badge" class="hidden bg-tpsBlue text-white p-2.5 rounded-xl shadow-md flex items-center justify-center">
+                        <i data-lucide="help-circle" class="w-6 h-6 text-tpsGold"></i>
+                    </div>
+                </div>
+                <div>
+                    <h1 class="text-xl font-extrabold text-tpsBlue tracking-tight flex items-center gap-2">
+                        Teacher Tech Support Center
+                    </h1>
+                    <p class="text-xs text-slate-500 font-semibold flex items-center gap-1">
+                        <span class="w-2 h-2 rounded-full bg-tpsGreen inline-block"></span>
+                        TPS 501 Self-Service Diagnostics Mind Map
+                    </p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-3">
+                <button onclick="resetFlow()" class="flex items-center gap-2 px-4 py-2 text-sm font-bold text-tpsBlue hover:text-white hover:bg-tpsBlue border-2 border-tpsBlue rounded-xl transition-all shadow-sm">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Reset Diagnostic Steps
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Interactive Main Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-6 interactive-layout">
+        
+        <!-- District Banner -->
+        <div class="bg-gradient-to-r from-tpsBlue-950 via-tpsBlue to-slate-900 rounded-3xl p-6 text-white mb-6 shadow-xl relative overflow-hidden border-b-4 border-tpsGold">
+            <div class="absolute right-0 top-0 transform translate-x-12 -translate-y-12 opacity-5 pointer-events-none">
+                <i data-lucide="network" class="w-96 h-96 text-tpsGold"></i>
+            </div>
+            <div class="relative z-10 max-w-4xl">
+                <div class="flex flex-wrap gap-2 mb-3">
+                    <span class="bg-tpsGreen text-white text-[11px] font-bold px-3 py-1 rounded-full uppercase tracking-wider">Engage!</span>
+                    <span class="bg-tpsRed text-white text-[11px] font-bold px-3 py-1 rounded-full uppercase tracking-wider">Prepare!</span>
+                    <span class="bg-tpsGold text-tpsBlue-950 text-[11px] font-extrabold px-3 py-1 rounded-full uppercase tracking-wider">Inspire!</span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-black text-white tracking-tight mt-1">Classroom Technology Mind Map</h2>
+                <p class="mt-2 text-slate-300 text-sm sm:text-base leading-relaxed">
+                    Identify your classroom technology issue below. Click the navigation tabs to automatically route to your path, explore step-by-step solutions, and submit IncidentIQ requests instantly.
+                </p>
+                
+                <!-- Navigation Tabs with targeted class highlights -->
+                <div class="mt-6 flex flex-wrap gap-2.5">
+                    <a href="#general-path" class="path-trigger bg-white/10 hover:bg-white/20 hover:border-tpsGold active:scale-95 text-white font-bold text-xs px-4 py-3 rounded-xl transition-all duration-200 flex items-center gap-2 border border-white/20">
+                        <i data-lucide="laptop" class="w-4 h-4 text-tpsGold"></i> Computer Path
+                    </a>
+                    <a href="#phillips-path" class="path-trigger bg-tpsGold hover:bg-tpsGold-600 active:scale-95 text-tpsBlue font-extrabold text-xs px-4 py-3 rounded-xl shadow-lg transition-all duration-200 flex items-center gap-2">
+                        <i data-lucide="tv" class="w-4 h-4"></i> Phillips Smart Board
+                    </a>
+                    <a href="#bookmark-path" class="path-trigger bg-white/10 hover:bg-white/20 hover:border-tpsGold active:scale-95 text-white font-bold text-xs px-4 py-3 rounded-xl transition-all duration-200 flex items-center gap-2 border border-white/20">
+                        <i data-lucide="bookmark" class="w-4 h-4 text-tpsGold"></i> Missing Bookmarks
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mind Map Layout Columns -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <!-- COLUMN 1: GENERAL PC ISSUES -->
+            <div id="general-path" class="bg-white p-5 rounded-2xl border-t-4 border-tpsBlue border-x border-b border-slate-200 shadow-md flex flex-col space-y-5 scroll-mt-24 transition-all duration-300">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div class="flex items-center gap-2">
+                        <div class="bg-tpsBlue-50 text-tpsBlue p-2 rounded-xl">
+                            <i data-lucide="laptop" class="w-5 h-5 text-tpsBlue"></i>
+                        </div>
+                        <h3 class="font-extrabold text-base text-tpsBlue">1. Computer Issues</h3>
+                    </div>
+                    <span class="text-[10px] font-bold text-tpsBlue bg-tpsBlue-100 px-2 py-0.5 rounded-full uppercase">Path A</span>
+                </div>
+
+                <!-- Step 1: Restart -->
+                <div id="step-restart" class="step-card bg-slate-50 border border-slate-200 rounded-xl p-4.5 active">
+                    <div class="flex items-start gap-3">
+                        <div class="bg-tpsGold-100 text-tpsGold-700 p-2.5 rounded-xl shrink-0 mt-0.5">
+                            <i data-lucide="rotate-cw" class="w-5 h-5 text-tpsGold"></i>
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex items-center gap-1.5">
+                                <span class="bg-tpsGold-200 text-tpsGold-700 text-[9px] font-black px-1.5 py-0.5 rounded-full uppercase">Start</span>
+                                <h4 class="font-extrabold text-tpsBlue text-sm">Restart Computer</h4>
+                            </div>
+                            <p class="text-xs text-slate-600 mt-1 leading-normal">
+                                Reboots clear system caches, resolving temporary visual bugs, frozen programs, and system latency.
+                            </p>
+                            
+                            <!-- Decision Point -->
+                            <div class="mt-4 pt-3 border-t border-slate-200/60 flex flex-col gap-2">
+                                <span class="text-xs font-semibold text-slate-700">Did restarting fix the issue?</span>
+                                <div class="flex gap-2">
+                                    <button onclick="resolveIssue('restart', true)" class="flex-1 bg-tpsGreen text-white py-2 text-xs font-bold rounded-lg hover:bg-tpsGreen-hover transition-colors flex items-center justify-center gap-1 shadow-sm">
+                                        <i data-lucide="check" class="w-3.5 h-3.5"></i> Yes
+                                    </button>
+                                    <button onclick="resolveIssue('restart', false)" class="flex-1 bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-300 py-2 text-xs font-bold rounded-lg transition-colors flex items-center justify-center gap-1">
+                                        <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-tpsBlue"></i> No, Next Step
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2: Updates -->
+                <div id="step-updates" class="step-card bg-slate-50 border border-slate-100 opacity-50 rounded-xl p-4.5 pointer-events-none">
+                    <div class="flex items-start gap-3">
+                        <div class="bg-tpsBlue-50 text-tpsBlue p-2.5 rounded-xl shrink-0 mt-0.5">
+                            <i data-lucide="download-cloud" class="w-5 h-5 text-tpsBlue"></i>
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex items-center gap-1.5">
+                                <span class="bg-tpsBlue-100 text-tpsBlue text-[9px] font-bold px-1.5 py-0.5 rounded-full uppercase">Step 2</span>
+                                <h4 class="font-extrabold text-tpsBlue text-sm">Check Taskbar Updates</h4>
+                            </div>
+                            <p class="text-xs text-slate-600 mt-1 leading-normal">
+                                Look at the <strong class="text-slate-800">bottom right of the desktop taskbar</strong> (near the system clock). Do you see a pending Windows or administrative update prompt?
+                            </p>
+                            <div class="bg-white/90 rounded-lg p-2.5 mt-2 border border-slate-200/60 text-[11px] text-slate-500">
+                                <strong class="text-tpsBlue font-bold">Action:</strong> If updates are waiting, click "Update and Restart" to sync current district policies.
+                            </div>
+
+                            <!-- Decision Point -->
+                            <div class="mt-4 pt-3 border-t border-slate-200/60 flex flex-col gap-2">
+                                <span class="text-xs font-semibold text-slate-700">Did updates solve the issue?</span>
+                                <div class="flex gap-2">
+                                    <button onclick="resolveIssue('updates', true)" class="flex-1 bg-tpsGreen text-white py-2 text-xs font-bold rounded-lg hover:bg-tpsGreen-hover transition-colors flex items-center justify-center gap-1 shadow-sm">
+                                        <i data-lucide="check" class="w-3.5 h-3.5"></i> Fixed!
+                                    </button>
+                                    <button onclick="resolveIssue('updates', false)" class="flex-1 bg-tpsRed text-white py-2 text-xs font-bold rounded-lg hover:bg-tpsRed-hover transition-colors flex items-center justify-center gap-1 shadow-sm">
+                                        <i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i> Still Broken
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Work Order Redirect -->
+                <div id="general-ticket" class="hidden transition-all duration-300 bg-tpsBlue text-white rounded-xl p-4.5 shadow-lg border-b-4 border-tpsGold">
+                    <div class="flex items-start gap-3">
+                        <div class="bg-tpsRed text-white p-2.5 rounded-lg shrink-0 mt-0.5 animate-pulse">
+                            <i data-lucide="file-text" class="w-5 h-5"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-extrabold text-sm text-tpsGold">Create an IncidentIQ Ticket</h4>
+                            <p class="text-xs text-slate-200 mt-1 leading-normal">
+                                Standard troubleshooting didn't resolve your PC issue. Please submit an official IT work order.
+                            </p>
+                            
+                            <div class="bg-tpsBlue-900 border border-tpsBlue-100/20 rounded-lg p-3 mt-3">
+                                <span class="text-[10px] font-bold text-tpsGold uppercase block tracking-wider mb-1">Access Method:</span>
+                                <p class="text-xs text-slate-100 leading-normal">
+                                    Head to <strong class="text-white">IncidentIQ</strong>, found directly inside your <strong class="text-tpsGold">TPS501.org bookmarks tab</strong>.
+                                </p>
+                            </div>
+
+                            <div class="bg-tpsGold-50/10 border border-tpsGold/30 rounded-lg p-2.5 mt-2.5">
+                                <p class="text-[11px] text-tpsGold-100 leading-normal font-medium flex items-start gap-1">
+                                    <i data-lucide="alert-circle" class="w-4 h-4 text-tpsGold shrink-0 mt-0.5"></i>
+                                    <span>If you do not see your bookmarks tab, follow <strong class="text-white">Path C (Column 3)</strong> to restore Chrome profiles.</span>
+                                </p>
+                            </div>
+
+                            <div class="mt-4 flex gap-2">
+                                <a href="https://tps.incidentiq.com/" target="_blank" class="flex-1 bg-tpsGold hover:bg-tpsGold-600 text-tpsBlue text-xs font-black py-2.5 rounded-lg transition-all flex items-center justify-center gap-1.5 shadow">
+                                    Go to IncidentIQ <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                                </a>
+                                <button onclick="resetFlow()" class="bg-transparent border border-white/20 hover:bg-white/10 text-white text-xs font-semibold px-2.5 py-2.5 rounded-lg transition-colors">
+                                    Retry
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Success State -->
+                <div id="general-success" class="hidden transition-all duration-300 bg-emerald-50 border border-emerald-200 text-emerald-950 rounded-xl p-4.5">
+                    <div class="flex items-start gap-3">
+                        <div class="bg-tpsGreen text-white p-2 rounded-lg shrink-0">
+                            <i data-lucide="party-popper" class="w-5 h-5"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-extrabold text-sm text-emerald-900">Awesome! Issue Resolved!</h4>
+                            <p class="text-xs text-emerald-800 mt-1 leading-normal">
+                                You fixed the issue independently, avoiding classroom downtime. Let us know if you need any other support.
+                            </p>
+                            <button onclick="resetFlow()" class="mt-3 bg-tpsGreen text-white hover:bg-tpsGreen-hover text-[11px] font-bold px-3 py-1.5 rounded-lg transition-colors">
+                                Reset Category
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COLUMN 2: PHILLIPS SMART BOARD -->
+            <div id="phillips-path" class="bg-white p-5 rounded-2xl border-t-4 border-tpsGold border-x border-b border-slate-200 shadow-md flex flex-col space-y-5 scroll-mt-24 transition-all duration-300">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div class="flex items-center gap-2">
+                        <div class="bg-tpsGold-100 text-tpsGold p-2 rounded-xl">
+                            <i data-lucide="tv" class="w-5 h-5 text-tpsGold-700"></i>
+                        </div>
+                        <h3 class="font-extrabold text-base text-tpsBlue">2. Phillips Smart Board</h3>
+                    </div>
+                    <span class="text-[10px] font-bold text-tpsGold-700 bg-tpsGold-100 px-2 py-0.5 rounded-full uppercase">Path B</span>
+                </div>
+
+                <!-- Step 1: Power & Unplug -->
+                <div id="step-phillip-reset" class="step-card bg-slate-50 border border-slate-200 rounded-xl p-4.5 active">
+                    <div class="flex items-start gap-3">
+                        <div class="bg-tpsGold-100 text-tpsGold-700 p-2.5 rounded-xl shrink-0 mt-0.5">
+                            <i data-lucide="unplug" class="w-5 h-5 text-tpsGold-700"></i>
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex items-center gap-1.5">
+                                <span class="bg-tpsGold-200 text-tpsGold-700 text-[9px] font-bold px-1.5 py-0.5 rounded-full uppercase">Step 1</span>
+                                <h4 class="font-extrabold text-tpsBlue text-sm">Hard Power Cycle</h4>
+                            </div>
+                            <p class="text-xs text-slate-600 mt-1 leading-normal font-medium">
+                                If your Phillips Smart Board is frozen, unresponsive, or experiencing rendering glitches:
+                            </p>
+                            <ol class="list-decimal text-xs text-slate-600 mt-2 pl-4 space-y-1.5">
+                                <li>Press the physical power button to <strong class="text-tpsBlue font-bold">Power Off</strong>.</li>
+                                <li>Locate the main power cord and <strong class="text-tpsRed font-bold">Unplug the board</strong> entirely.</li>
+                                <li>Wait exactly <strong class="text-tpsBlue font-bold">30 seconds</strong>.</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2: Power Back On -->
+                <div id="step-phillip-reboot" class="step-card bg-slate-50 border border-slate-200 rounded-xl p-4.5 active">
+                    <div class="flex items-start gap-3">
+                        <div class="bg-tpsBlue-50 text-tpsBlue p-2.5 rounded-xl shrink-0 mt-0.5">
+                            <i data-lucide="zap" class="w-5 h-5 text-tpsBlue"></i>
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex items-center gap-1.5">
+                                <span class="bg-tpsBlue-100 text-tpsBlue text-[9px] font-bold px-1.5 py-0.5 rounded-full uppercase">Step 2</span>
+                                <h4 class="font-extrabold text-tpsBlue text-sm">Plug In & System Reset</h4>
+                            </div>
+                            <p class="text-xs text-slate-600 mt-1 leading-normal">
+                                Reconnect the power cable. The Phillips Smart Board will automatically boot and reset internal controller components.
+                            </p>
+                            
+                            <!-- Important Info Box -->
+                            <div class="bg-tpsGold-50 border border-tpsGold-200 rounded-lg p-3 mt-3 flex items-start gap-2">
+                                <i data-lucide="key-round" class="w-4 h-4 text-tpsGold-700 shrink-0 mt-0.5"></i>
+                                <div class="text-[11px] text-slate-700 leading-relaxed">
+                                    <strong class="text-tpsGold-700 font-bold block">🚨 CONNECTION CODE NOTICE:</strong>
+                                    The authentication PIN you type into <strong class="text-tpsBlue font-bold">Interact</strong> for screen sharing/casting <strong class="text-tpsGold-700 font-extrabold underline">will now be newly generated</strong>! Always check the physical display panel for the fresh PIN.
+                                </div>
+                            </div>
+
+                            <!-- Decision Point -->
+                            <div class="mt-4 pt-3 border-t border-slate-200/60 flex flex-col gap-2">
+                                <span class="text-xs font-semibold text-slate-700">Did resetting the board restore functionality?</span>
+                                <div class="flex gap-2">
+                                    <button onclick="resolvePhillips(true)" class="flex-1 bg-tpsGreen text-white py-2 text-xs font-bold rounded-lg hover:bg-tpsGreen-hover transition-colors flex items-center justify-center gap-1 shadow-sm">
+                                        <i data-lucide="check" class="w-3.5 h-3.5"></i> Yes, fixed!
+                                    </button>
+                                    <button onclick="resolvePhillips(false)" class="flex-1 bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-300 py-2 text-xs font-bold rounded-lg transition-colors flex items-center justify-center gap-1">
+                                        <i data-lucide="x" class="w-3.5 h-3.5 text-tpsRed"></i> Still Offline
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phillips Ticket Node with Help Document Redirect -->
+                <div id="phillips-ticket" class="hidden transition-all duration-300 bg-tpsBlue text-white rounded-xl p-4.5 shadow-lg border-b-4 border-tpsGold">
+                    <div class="flex items-start gap-3">
+                        <div class="bg-tpsGold text-tpsBlue p-2.5 rounded-lg shrink-0 mt-0.5 animate-pulse">
+                            <i data-lucide="help-circle" class="w-5 h-5"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-extrabold text-sm text-tpsGold">Further Connection Help</h4>
+                            <p class="text-xs text-slate-300 mt-1 leading-normal">
+                                Hard power cycling did not restore operations. Please reference our troubleshooting guide:
+                            </p>
+                            
+                            <!-- Help Guide Link Box -->
+                            <div class="bg-tpsBlue-900 border border-tpsBlue-100/20 rounded-lg p-3.5 my-3">
+                                <span class="text-[10px] font-bold text-tpsGold uppercase block tracking-wider mb-1">Recommended Resource:</span>
+                                <a href="https://docs.google.com/document/d/1MI9SjxKJsBSZ0bqin5UAQLnxn9k43TrxitwvyVssZ6w/edit?tab=t.0" target="_blank" class="inline-flex items-center gap-1.5 text-xs font-bold text-white hover:text-tpsGold underline transition-colors">
+                                    <i data-lucide="file-text" class="w-4.5 h-4.5 text-tpsGold"></i>
+                                    Connecting to Philips Board Guide
+                                </a>
+                                <p class="text-[11px] text-slate-300 mt-1 leading-normal">
+                                    Click the link above to view inputs, configurations, and connectivity tips.
+                                </p>
+                            </div>
+
+                            <!-- Final Fallback Decision -->
+                            <div class="pt-3 border-t border-tpsBlue-800 flex flex-col gap-2">
+                                <span class="text-xs font-semibold text-slate-300">Did the help document solve the issue?</span>
+                                <div class="flex gap-2">
+                                    <button onclick="resolvePhillips(true)" class="flex-1 bg-tpsGreen text-white py-2 text-xs font-bold rounded-lg hover:bg-tpsGreen-hover transition-colors flex items-center justify-center gap-1 shadow-sm">
+                                        <i data-lucide="check" class="w-3.5 h-3.5"></i> Yes, fixed!
+                                    </button>
+                                    <a href="https://tps.incidentiq.com/" target="_blank" class="flex-1 bg-tpsRed hover:bg-tpsRed-hover text-white text-xs font-bold py-2 rounded-lg transition-all flex items-center justify-center gap-1 shadow">
+                                        No, Use IncidentIQ <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phillips Success State -->
+                <div id="phillips-success" class="hidden transition-all duration-300 bg-emerald-50 border border-emerald-200 text-emerald-950 rounded-xl p-4.5">
+                    <div class="flex items-start gap-3">
+                        <div class="bg-tpsGreen text-white p-2 rounded-lg shrink-0">
+                            <i data-lucide="thumbs-up" class="w-5 h-5"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-extrabold text-sm text-emerald-900">Board Reset Successful!</h4>
+                            <p class="text-xs text-emerald-800 mt-1 leading-normal">
+                                Terrific! Please double check your display for the newly updated connection PIN before broadcasting with Interact.
+                            </p>
+                            <button onclick="resetFlow()" class="mt-3 bg-tpsGreen text-white hover:bg-tpsGreen-hover text-[11px] font-bold px-3 py-1.5 rounded-lg transition-colors">
+                                Reset Section
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COLUMN 3: BOOKMARKS & SYNC ISSUES -->
+            <div id="bookmark-path" class="bg-white p-5 rounded-2xl border-t-4 border-tpsBlue border-x border-b border-slate-200 shadow-md flex flex-col space-y-5 scroll-mt-24 transition-all duration-300">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div class="flex items-center gap-2">
+                        <div class="bg-tpsBlue-50 text-tpsBlue p-2 rounded-xl">
+                            <i data-lucide="bookmark" class="w-5 h-5 text-tpsBlue"></i>
+                        </div>
+                        <h3 class="font-extrabold text-base text-tpsBlue">3. Chrome Bookmarks</h3>
+                    </div>
+                    <span class="text-[10px] font-bold text-tpsBlue bg-tpsBlue-100 px-2 py-0.5 rounded-full uppercase">Path C</span>
+                </div>
+
+                <div class="bg-slate-50 border border-tpsBlue-100 rounded-xl p-5 relative overflow-hidden">
+                    <div class="absolute -right-6 -bottom-6 opacity-5 text-tpsBlue pointer-events-none">
+                        <i data-lucide="bookmark" class="w-24 h-24"></i>
+                    </div>
+
+                    <h4 class="font-extrabold text-tpsBlue text-sm">Missing "TPS501.org Bookmarks"?</h4>
+                    <p class="text-xs text-slate-600 mt-1 leading-normal">
+                        School administrators deploy the district bookmarks folder automatically. If missing, verify your local profile sync using these steps:
+                    </p>
+
+                    <!-- Interactive checklist steps -->
+                    <div class="space-y-4 mt-4">
+                        <div class="flex gap-2.5">
+                            <div class="bg-tpsBlue text-white w-5 h-5 text-[11px] font-bold rounded-full flex items-center justify-center shrink-0 mt-0.5">1</div>
+                            <div>
+                                <h5 class="text-xs font-bold text-slate-800">Check Profile Icon</h5>
+                                <p class="text-[11px] text-slate-500 mt-0.5">Locate the circular profile icon at the <strong class="text-slate-800">top right corner of your Chrome browser window</strong> (adjacent to the URL search bar, not within the page).</p>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-2.5">
+                            <div class="bg-tpsBlue text-white w-5 h-5 text-[11px] font-bold rounded-full flex items-center justify-center shrink-0 mt-0.5">2</div>
+                            <div>
+                                <h5 class="text-xs font-bold text-slate-800">Verify Account Match</h5>
+                                <p class="text-[11px] text-slate-500 mt-0.5">Confirm you are logged in using your official district email credentials: <strong class="text-tpsBlue font-semibold">yourname@tps501.org</strong>.</p>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-2.5">
+                            <div class="bg-tpsBlue text-white w-5 h-5 text-[11px] font-bold rounded-full flex items-center justify-center shrink-0 mt-0.5">3</div>
+                            <div>
+                                <h5 class="text-xs font-bold text-slate-800">Enable Profile Sync</h5>
+                                <p class="text-[11px] text-slate-500 mt-0.5">If Sync is reported as "Paused" or "Off", click to sign in again and activate synchronization to download bookmark systems instantly.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bookmark Troubleshooting Action -->
+                    <div class="mt-5 pt-4 border-t border-slate-200">
+                        <p class="text-xs font-semibold text-slate-700 mb-2">Did confirming sync return your bookmarks?</p>
+                        <div class="flex flex-col gap-2">
+                            <button onclick="toggleBookmarkResult('success')" class="w-full bg-tpsGreen text-white font-bold py-2 rounded-lg text-xs hover:bg-tpsGreen-hover transition-colors flex items-center justify-center gap-1 shadow-sm">
+                                <i data-lucide="check" class="w-4 h-4"></i> Yes! Bookmarks are visible
+                            </button>
+                            <button onclick="toggleBookmarkResult('fail')" class="w-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-2 rounded-lg text-xs transition-colors flex items-center justify-center gap-1">
+                                <i data-lucide="help-circle" class="w-4 h-4 text-tpsBlue"></i> No, still missing
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Success State -->
+                    <div id="bookmark-success" class="hidden mt-3 bg-emerald-50 border border-emerald-200 text-emerald-800 p-3.5 rounded-xl text-[11px] transition-all duration-300">
+                        <strong class="font-bold flex items-center gap-1 text-emerald-900"><i data-lucide="check-circle" class="w-4 h-4 text-tpsGreen"></i> Success!</strong>
+                        <p class="mt-1 leading-normal">Syncing authenticated Chrome accounts retrieves extensions, passwords, and school-specific bookmarks bars automatically!</p>
+                    </div>
+
+                    <!-- Fail State -->
+                    <div id="bookmark-fail" class="hidden mt-3 bg-rose-50 border border-rose-200 text-rose-800 p-3.5 rounded-xl text-[11px] transition-all duration-300">
+                        <strong class="font-bold flex items-center gap-1 text-tpsRed"><i data-lucide="alert-triangle" class="w-4 h-4 text-tpsRed"></i> Bookmarks Still Gone?</strong>
+                        <p class="mt-1 leading-normal mb-2">Try pressing <kbd class="bg-white border border-rose-200 px-1.5 py-0.5 rounded shadow-sm font-bold text-slate-800">Ctrl + Shift + B</kbd> to force Chrome bookmarks to show.</p>
+                        <a href="https://tps.incidentiq.com/" target="_blank" class="inline-flex items-center justify-center gap-1 w-full bg-tpsRed text-white font-bold py-2 rounded-lg shadow-md hover:bg-tpsRed-hover transition-colors">
+                            Request Bookmarks Support <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Poster / Printable Layout (Visible in print only) -->
+    <div class="hidden print-layout max-w-5xl mx-auto p-10 bg-white text-slate-900">
+        <div class="flex items-center justify-between mb-8 pb-4 border-b-4 border-slate-900">
+            <div>
+                <h1 class="text-3xl font-extrabold tracking-tight uppercase text-tpsBlue">Teacher Tech Support Mind Map</h1>
+                <p class="text-slate-600 font-bold text-sm mt-1">Topeka Public Schools District IT Diagnostic Flowchart</p>
+            </div>
+            <img src="TPS 501 logo.png" alt="Topeka Public Schools" class="h-16 w-auto object-contain">
+        </div>
+
+        <div class="grid grid-cols-3 gap-6">
+            
+            <!-- Path A: General PC -->
+            <div class="border-r-2 border-dashed border-slate-300 pr-5 space-y-4">
+                <h2 class="text-sm font-extrabold bg-slate-950 text-white px-2 py-1 rounded inline-block uppercase">Path A: Computer Troubles</h2>
+                
+                <div class="bg-slate-50 p-3 rounded-lg border border-slate-200">
+                    <h3 class="font-bold text-xs">Step 1: Restart PC</h3>
+                    <p class="text-[11px] text-slate-600 mt-0.5">Rebooting fixes most freezing, audio, or application bugs.</p>
+                </div>
+
+                <div class="bg-slate-50 p-3 rounded-lg border border-slate-200">
+                    <h3 class="font-bold text-xs">Step 2: Check Taskbar Updates</h3>
+                    <p class="text-[11px] text-slate-600 mt-0.5">Look at the <strong class="text-slate-800 font-bold">bottom-right taskbar</strong> near clock. If available, update & restart.</p>
+                </div>
+
+                <div class="bg-slate-900 text-white p-3 rounded-lg">
+                    <h3 class="font-bold text-xs text-tpsGold">Step 3: IncidentIQ Order</h3>
+                    <p class="text-[11px] text-slate-300 mt-0.5">Navigate to <strong class="text-white">IncidentIQ</strong> under <strong class="text-white">TPS501.org bookmarks</strong> to file ticket.</p>
+                </div>
+            </div>
+
+            <!-- Path B: Phillips Smart Board -->
+            <div class="border-r-2 border-dashed border-slate-300 px-5 space-y-4">
+                <h2 class="text-sm font-extrabold bg-slate-900 text-white px-2 py-1 rounded inline-block uppercase">Path B: Phillips Smart Boards</h2>
+                
+                <div class="bg-slate-50 p-3 rounded-lg border border-slate-200">
+                    <h3 class="font-bold text-xs">Step 1: Unplug Hard Reset</h3>
+                    <p class="text-[11px] text-slate-600 mt-0.5">Shut down, physically unplug power cord, and wait exactly <strong class="text-slate-900 font-bold">30 seconds</strong> before re-plugging.</p>
+                </div>
+
+                <div class="bg-slate-50 p-3 rounded-lg border border-slate-200">
+                    <h3 class="font-bold text-xs">Step 2: Auto-Reset & New PIN</h3>
+                    <p class="text-[11px] text-slate-700 mt-0.5">Board boots. <strong class="text-slate-950 font-bold">Important:</strong> The PIN you input to broadcast using <strong class="text-slate-900">Interact</strong> will now be different!</p>
+                </div>
+
+                <div class="bg-slate-900 text-white p-3 rounded-lg">
+                    <h3 class="font-bold text-xs text-tpsGold">Step 3: Document & Ticket</h3>
+                    <p class="text-[11px] text-slate-300 mt-0.5">Check the <strong class="text-white">Connecting to Philips Board Guide</strong>. If still offline, submit an <strong class="text-white">IncidentIQ</strong> ticket.</p>
+                </div>
+            </div>
+
+            <!-- Path C: Chrome Bookmarks -->
+            <div class="pl-5 space-y-4">
+                <h2 class="text-sm font-extrabold bg-slate-900 text-white px-2 py-1 rounded inline-block uppercase">Path C: Missing Bookmarks</h2>
+                
+                <div class="bg-slate-50 border-2 border-slate-200 p-4 rounded-xl space-y-3">
+                    <h3 class="font-bold text-xs text-slate-900">Missing School Bookmarks?</h3>
+                    
+                    <div class="space-y-2">
+                        <div>
+                            <span class="font-bold text-[11px] text-slate-900 block">1. Profile Badge Location:</span>
+                            <p class="text-[10px] text-slate-600">Top-right corner of Chrome, directly next to the browser URL address bar.</p>
+                        </div>
+                        <div>
+                            <span class="font-bold text-[11px] text-slate-900 block">2. Confirm Account:</span>
+                            <p class="text-[10px] text-slate-600">Confirm you are signed into your official school account: <strong class="text-slate-800 font-bold">@tps501.org</strong>.</p>
+                        </div>
+                        <div>
+                            <span class="font-bold text-[11px] text-slate-900 block">3. Turn on Sync:</span>
+                            <p class="text-[10px] text-slate-600">Enable profile sync to download classroom and admin system bookmarks instantly.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 border border-slate-200 p-2.5 rounded-lg text-center text-[10px] text-slate-500">
+                    Quick Key Bind shortcut: Press <strong class="text-slate-800">Ctrl + Shift + B</strong> to force Chrome bookmarks to show.
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-10 text-center text-slate-400 text-[11px] border-t border-slate-200 pt-5">
+            TPS501 District IT Support Network • Urgent instruction interruptions: Hotline Ext. 2244.
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-tpsBlue text-slate-300 py-6 text-center text-xs mt-12 no-print border-t-4 border-tpsGold">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p>Designed for Teachers & Academic Support Teams of <strong>TPS501.org</strong>.</p>
+            <div class="flex gap-4">
+                <a href="#bookmark-path" class="path-trigger hover:text-tpsGold transition-colors">Bookmarks Fix</a>
+                <span>•</span>
+                <a href="#phillips-path" class="path-trigger hover:text-tpsGold transition-colors">Phillips Reset</a>
+                <span>•</span>
+                <a href="https://tps501.org/it-support" target="_blank" class="text-tpsGold hover:text-tpsGold-200 font-bold transition-colors">Urgent Support Line (Ext. 2244)</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Flowchart Logic JavaScript -->
+    <script>
+        // Safe Lucide icon initialization with fallback retry mechanism
+        function initializeIcons() {
+            if (typeof lucide !== 'undefined' && lucide.createIcons) {
+                lucide.createIcons();
+            } else {
+                console.warn('Lucide library not ready yet, retrying in 50ms...');
+                setTimeout(initializeIcons, 50);
+            }
+        }
+
+        // Initialize on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            initializeIcons();
+            setupSmoothNavigation();
+        });
+
+        // Interactive highlight jump script
+        function setupSmoothNavigation() {
+            const triggers = document.querySelectorAll('.path-trigger');
+            triggers.forEach(trigger => {
+                trigger.addEventListener('click', function(e) {
+                    const targetId = this.getAttribute('href');
+                    if (targetId && targetId.startsWith('#')) {
+                        e.preventDefault();
+                        const targetElement = document.querySelector(targetId);
+                        if (targetElement) {
+                            // Smoothly scroll to element with top-offset considered (handled by scroll-mt-24)
+                            targetElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                            
+                            // Remove any lingering highlight animation classes
+                            targetElement.classList.remove('animate-highlight');
+                            // Force reflow/repaint to reset CSS animation
+                            void targetElement.offsetWidth;
+                            // Re-apply highlight feedback
+                            targetElement.classList.add('animate-highlight');
+                            
+                            // Remove the highlight animation after it finishes (1400ms)
+                            setTimeout(() => {
+                                targetElement.classList.remove('animate-highlight');
+                            }, 1500);
+                        }
+                    }
+                });
+            });
+        }
+
+        function resolveIssue(step, success) {
+            const restartCard = document.getElementById('step-restart');
+            const updatesCard = document.getElementById('step-updates');
+            const ticketCard = document.getElementById('general-ticket');
+            const successCard = document.getElementById('general-success');
+
+            if (step === 'restart') {
+                if (success) {
+                    restartCard.className = "step-card bg-slate-50 border border-slate-200 rounded-xl p-4.5 active";
+                    updatesCard.className = "step-card bg-slate-50 border border-slate-100 opacity-40 rounded-xl p-4.5 pointer-events-none";
+                    successCard.classList.remove('hidden');
+                    ticketCard.classList.add('hidden');
+                } else {
+                    restartCard.className = "step-card bg-slate-50 border border-slate-200 rounded-xl p-4.5 inactive";
+                    updatesCard.className = "step-card bg-slate-50 border border-slate-200 rounded-xl p-4.5 active";
+                    updatesCard.classList.remove('pointer-events-none');
+                    successCard.classList.add('hidden');
+                    ticketCard.classList.add('hidden');
+                }
+            } else if (step === 'updates') {
+                if (success) {
+                    updatesCard.className = "step-card bg-slate-50 border border-slate-200 rounded-xl p-4.5 active";
+                    successCard.classList.remove('hidden');
+                    ticketCard.classList.add('hidden');
+                } else {
+                    updatesCard.className = "step-card bg-slate-50 border border-slate-200 rounded-xl p-4.5 inactive";
+                    ticketCard.classList.remove('hidden');
+                    successCard.classList.add('hidden');
+                }
+            }
+        }
+
+        function resolvePhillips(success) {
+            const resetCard = document.getElementById('step-phillip-reset');
+            const rebootCard = document.getElementById('step-phillip-reboot');
+            const ticketCard = document.getElementById('phillips-ticket');
+            const successCard = document.getElementById('phillips-success');
+
+            if (success) {
+                resetCard.className = "step-card bg-slate-50 border border-slate-200 rounded-xl p-4.5 active";
+                rebootCard.className = "step-card bg-slate-50 border border-slate-200 rounded-xl p-4.5 active";
+                successCard.classList.remove('hidden');
+                ticketCard.classList.add('hidden');
+            } else {
+                resetCard.className = "step-card bg-slate-50 border border-slate-200 rounded-xl p-4.5 inactive";
+                rebootCard.className = "step-card bg-slate-50 border border-slate-200 rounded-xl p-4.5 inactive";
+                ticketCard.classList.remove('hidden');
+                successCard.classList.add('hidden');
+            }
+        }
+
+        function toggleBookmarkResult(status) {
+            const successBox = document.getElementById('bookmark-success');
+            const failBox = document.getElementById('bookmark-fail');
+
+            if (status === 'success') {
+                successBox.classList.remove('hidden');
+                failBox.classList.add('hidden');
+            } else {
+                failBox.classList.remove('hidden');
+                successBox.classList.add('hidden');
+            }
+        }
+
+        function resetFlow() {
+            const restartCard = document.getElementById('step-restart');
+            const updatesCard = document.getElementById('step-updates');
+            const ticketCard = document.getElementById('general-ticket');
+            const successCard = document.getElementById('general-success');
+            
+            const phillipsResetCard = document.getElementById('step-phillip-reset');
+            const phillipsRebootCard = document.getElementById('step-phillip-reboot');
+            const phillipsTicketCard = document.getElementById('phillips-ticket');
+            const phillipsSuccessCard = document.getElementById('phillips-success');
+
+            const bookmarkSuccessBox = document.getElementById('bookmark-success');
+            const bookmarkFailBox = document.getElementById('bookmark-fail');
+
+            // Reset general flow cards
+            restartCard.className = "step-card bg-slate-50 border border-slate-200 rounded-xl p-4.5 active";
+            updatesCard.className = "step-card bg-slate-50 border border-slate-100 opacity-50 rounded-xl p-4.5 pointer-events-none";
+            ticketCard.classList.add('hidden');
+            successCard.classList.add('hidden');
+
+            // Reset Phillips cards
+            phillipsResetCard.className = "step-card bg-slate-50 border border-slate-200 rounded-xl p-4.5 active";
+            phillipsRebootCard.className = "step-card bg-slate-50 border border-slate-200 rounded-xl p-4.5 active";
+            phillipsTicketCard.classList.add('hidden');
+            phillipsSuccessCard.classList.add('hidden');
+
+            // Reset bookmark boxes
+            bookmarkSuccessBox.classList.add('hidden');
+            bookmarkFailBox.classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
